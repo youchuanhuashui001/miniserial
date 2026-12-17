@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+# Launch the local serial workbench in the default browser.
+set -eu
+project_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ ! -f "$project_dir/node_modules/@xterm/xterm/lib/xterm.js" ]; then
+    printf '%s\n' '缺少终端组件，请先在项目目录运行 npm install。' >&2
+    exit 1
+fi
+exec python3 "$project_dir/server.py" --open "$@"

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>miniserial — 串口工作台</title>
+  <link rel="stylesheet" href="/node_modules/@xterm/xterm/css/xterm.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="/node_modules/@xterm/xterm/lib/xterm.js" defer></script>
+  <script src="/node_modules/@xterm/addon-fit/lib/addon-fit.js" defer></script>
+  <script src="terminal.js" defer></script>
+  <script src="recording.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="icon-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 4 3-4 3m6 0h4"/></symbol>
+    <symbol id="icon-plug" viewBox="0 0 24 24"><path d="M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0zm6 9v4"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6m4-6v6"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 7M3 5v7h7m2-5v5l4 2"/></symbol>
+    <symbol id="icon-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <header class="titlebar">
+    <div class="brand"><div class="brand-icon"><svg><use href="#icon-terminal"/></svg></div><span>mini<span class="brand-accent">serial</span></span><span class="version">v0.1</span></div>
+    <div class="header-actions"><span class="demo-label"><span class="dot"></span><span id="serviceStatus">本地串口</span></span><button id="settingsButton" class="icon-button" title="偏好设置" aria-label="偏好设置"><svg><use href="#icon-settings"/></svg></button></div>
+  </header>
+  <main class="workspace">
+    <section class="connection" aria-label="串口连接配置">
+      <div class="connection-heading"><div><h1>串口连接</h1></div><span id="connectionBadge" class="connection-badge"><span class="dot"></span><span>未连接</span></span></div>
+      <div class="connection-controls">
+        <label class="port-field">串口设备<div class="field-row"><input id="port" list="portList" placeholder="选择或输入串口路径" autocomplete="off"><datalist id="portList"></datalist><button id="refreshPorts" class="icon-button field-button" title="刷新串口" aria-label="刷新串口"><svg><use href="#icon-refresh"/></svg></button></div></label>
+        <div class="baud-field" id="baudField"><label for="baud">波特率</label><div class="field-row"><input id="baud" type="text" inputmode="numeric" value="115200" autocomplete="off" role="combobox" aria-autocomplete="none" aria-expanded="false" aria-controls="baudList"><button id="baudToggle" class="icon-button field-button baud-toggle" type="button" aria-label="显示全部波特率" aria-haspopup="listbox" aria-expanded="false" aria-controls="baudList"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="baudList" class="baud-list" role="listbox" aria-label="常用波特率" hidden></div></div>
+        <label>数据位<select id="bits"><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label>
+        <label>校验位<select id="parity"><option value="N">None</option><option value="E">Even</option><option value="O">Odd</option><option value="M">Mark</option><option value="S">Space</option></select></label>
+        <label>停止位<select id="stop"><option selected>1</option><option>1.5</option><option>2</option></select></label>
+        <label>流控<select id="flow"><option>None</option><option>RTS/CTS</option><option>XON/XOFF</option><option>DSR/DTR</option></select></label>
+        <button id="connect" class="button connection-button"><svg><use href="#icon-plug"/></svg><span>连接串口</span></button>
+      </div>
+    </section>
+    <div class="work-area">
+      <section class="terminal-panel panel" aria-label="串口终端">
+        <div class="panel-heading terminal-heading"><div class="panel-title"><svg><use href="#icon-terminal"/></svg><h2>串口终端</h2><span class="terminal-device" id="terminalDevice">ttyUSB0</span></div><div class="toolbar"><button id="searchToggle" class="icon-button" aria-label="查找日志" title="查找日志"><svg><use href="#icon-search"/></svg></button><button id="pause" class="icon-button" aria-label="暂停显示" title="暂停显示"><svg><use href="#icon-pause"/></svg></button><button id="copy" class="icon-button" aria-label="复制日志" title="复制日志"><svg><use href="#icon-copy"/></svg></button><button id="export" class="icon-button" aria-label="导出近期日志" title="导出近期日志"><svg><use href="#icon-download"/></svg></button><span class="divider"></span><button id="clear" class="icon-button" aria-label="清空日志" title="清空日志"><svg><use href="#icon-trash"/></svg></button></div></div>
+        <div class="terminal-options"><div class="segmented" id="viewMode"><button class="active" data-mode="terminal">终端</button><button data-mode="text">文本</button><button data-mode="hex">HEX</button></div><label class="check"><input type="checkbox" id="timestamps" checked> 时间戳</label><label class="check"><input type="checkbox" id="direction" checked> 收发标记</label><label class="check"><input type="checkbox" id="wrap" checked> 自动换行</label><label class="check auto-scroll"><input type="checkbox" id="autoScroll" checked> 自动滚动</label></div>
+        <div id="logSearchBar" class="log-search" hidden><svg><use href="#icon-search"/></svg><input id="logSearch" type="search" placeholder="查找终端内容…" aria-label="查找终端内容"><span id="matchCount"></span><button class="icon-button" id="closeSearch" aria-label="关闭查找"><svg><use href="#icon-close"/></svg></button></div>
+        <div id="terminalLog" class="terminal-log" role="log" aria-label="串口输出" tabindex="0" hidden></div><div id="interactiveTerminal" class="interactive-terminal" aria-label="交互式串口终端，直接输入即可发送"><div id="terminalGutter" class="terminal-gutter" aria-hidden="true" hidden></div><div id="terminalHost" class="terminal-host"></div></div>
+        <div class="terminal-footer"><div><span class="traffic rx"><span class="dot"></span> RX <strong id="rxCount">0 B</strong></span><span class="traffic tx"><span class="dot"></span> TX <strong id="txCount">0 B</strong></span></div><div class="recording-controls"><button id="recordingButton" class="recording-button" title="持续日志记录"><span class="dot"></span><span id="recordingLabel">日志未记录</span></button><span id="recordingInfo" hidden></span><span id="terminalStatus">接收中 <span class="dot"></span></span></div></div>
+        <div class="composer"><div class="composer-top"><h3>发送数据</h3><div class="composer-tools"><button id="sendHistory" class="text-button" type="button"><svg><use href="#icon-history"/></svg> 历史</button><button id="sendFile" class="text-button"><svg><use href="#icon-file"/></svg> 文件</button><button id="saveFromInput" class="text-button"><svg><use href="#icon-plus"/></svg> 保存为命令</button></div></div><textarea id="message" rows="3" spellcheck="false" placeholder="输入命令或数据…" aria-label="发送数据"></textarea><div class="composer-bottom"><div class="send-options"><div id="sendMode" class="segmented"><button class="active" data-mode="text">文本</button><button data-mode="hex">HEX</button></div><label class="inline-field">行尾<select id="ending"><option value="none">None</option><option value="lf" selected>LF</option><option value="cr">CR</option><option value="crlf">CRLF</option></select></label><label class="check"><input type="checkbox" id="repeat"> 定时发送</label><label id="intervalField" class="inline-field" hidden><input type="number" id="interval" min="100" value="1000" aria-label="发送间隔"> ms</label></div><button id="send" class="button primary"><svg><use href="#icon-send"/></svg> <span>发送</span><kbd>Ctrl ↵</kbd></button></div></div>
+      </section>
+      <aside class="commands-panel panel" aria-label="快捷命令库">
+        <div class="panel-heading"><div class="panel-title"><svg><use href="#icon-play"/></svg><h2>快捷命令</h2><span id="commandCount" class="count">0</span></div><button id="addCommand" class="icon-button accent-button" title="新建快捷命令" aria-label="新建快捷命令"><svg><use href="#icon-plus"/></svg></button></div>
+        <div class="commands-content"><div class="command-search"><svg><use href="#icon-search"/></svg><input id="commandSearch" type="search" placeholder="搜索命令…" aria-label="搜索快捷命令"></div><div id="commandGroups" class="command-groups"></div><button class="new-command" id="newCommand"><svg><use href="#icon-plus"/></svg> 新建快捷命令</button></div>
+        <div class="commands-footer"><span class="dot"></span> 命令已保存至本地 <button id="commandTransfer" class="text-button" title="导入导出命令">管理</button></div>
+      </aside>
+    </div>
+    <footer class="statusbar"><div><span id="statusDot" class="dot"></span><span id="bottomStatus">未连接</span><span class="status-separator"></span><span id="serialSummary">/dev/ttyUSB0 · 115200 · 8N1</span></div><div><span>UTF-8</span><span class="status-separator"></span><span id="elapsed">00:00:00</span><span class="status-separator"></span><span>Miniserial</span></div></footer>
+  </main>
+  <dialog id="commandDialog"><form id="commandForm"><div class="dialog-title"><h2 id="commandDialogTitle">新建快捷命令</h2><button type="button" class="icon-button" data-close="commandDialog" aria-label="关闭"><svg><use href="#icon-close"/></svg></button></div><label>命令名称<input id="commandName" required maxlength="80" placeholder="例如：查看系统信息"></label><label>分组<input id="commandGroup" list="groups" placeholder="例如：系统命令"><datalist id="groups"></datalist></label><label>命令内容<textarea id="commandBody" rows="5" required spellcheck="false" placeholder="输入需要发送的命令，支持多行"></textarea></label><div class="dialog-grid"><label>格式<select id="commandFormat"><option value="text">文本</option><option value="hex">HEX</option></select></label><label>行尾<select id="commandEnding"><option value="none">None</option><option value="lf">LF</option><option value="cr">CR</option><option value="crlf">CRLF</option></select></label></div><p class="form-error" id="commandError" role="alert"></p><div class="dialog-actions"><button id="deleteCommand" type="button" class="button danger">删除命令</button><div class="spacer"></div><button type="button" class="button" data-close="commandDialog">取消</button><button class="button primary" type="submit">保存命令</button></div></form></dialog>
+  <dialog id="recordingDialog"><form id="recordingForm"><div class="dialog-title"><h2>持续日志记录</h2><button type="button" class="icon-button" data-close="recordingDialog" aria-label="关闭"><svg><use href="#icon-close"/></svg></button></div><p id="recordingDescription" class="dialog-description">完整记录 RX、TX 和系统事件，暂停显示或清空终端时继续写入磁盘。</p><label>保存目录<input id="recordingDirectory" placeholder="~/miniserial-logs" required></label><label>单文件大小（MB）<input id="recordingSize" type="number" min="1" max="300" value="100" required></label><label class="check"><input type="checkbox" checked disabled> 每天自动生成新文件</label><p class="dialog-description">日志目录最多保留 300 MB，达到上限时自动删除最早的历史日志。</p><p class="dialog-description">JSONL 格式，保留时间戳、收发方向、文本及原始字节。终端保留最近 10,000 条记录（8 MB 上限）。</p><div id="recordingDetails" class="recording-details" hidden><span>当前文件</span><code id="recordingFile"></code><span>累计写入</span><strong id="recordingBytes">0 B</strong><span>日志保留容量</span><strong id="recordingRetained">— / 300 MB</strong><span id="recordingError" class="form-error" role="alert"></span></div><div class="dialog-actions"><button type="button" class="button" data-close="recordingDialog">关闭</button><button type="submit" id="recordingAction" class="button primary">开始记录</button></div></form></dialog>
+  <dialog id="settingsDialog"><form method="dialog"><div class="dialog-title"><h2>偏好设置</h2><button class="icon-button" value="close" aria-label="关闭"><svg><use href="#icon-close"/></svg></button></div><label>终端字号<select id="fontSize"><option>12</option><option selected>13</option><option>14</option><option>15</option><option>16</option></select></label><label class="check"><input id="localEcho" type="checkbox"> 本地回显</label><label class="check"><input id="dtr" type="checkbox" checked> DTR</label><label class="check"><input id="rts" type="checkbox" checked> RTS</label><label class="check"><input id="autoReconnect" type="checkbox"> 设备断开后自动重连</label><button type="button" id="sendBreak" class="button">发送 BREAK 信号</button><label>编码<select id="encoding"><option>UTF-8</option><option>ASCII</option><option>GBK</option></select></label><div class="dialog-actions"><button class="button primary" value="close">完成</button></div></form></dialog>
+  <dialog id="historyDialog"><div class="dialog-title"><h2>发送历史</h2><button class="icon-button" data-close="historyDialog" aria-label="关闭"><svg><use href="#icon-close"/></svg></button></div><div id="historyList" class="history-list"></div></dialog>
+  <dialog id="transferDialog"><div class="dialog-title"><h2>命令库管理</h2><button class="icon-button" data-close="transferDialog" aria-label="关闭"><svg><use href="#icon-close"/></svg></button></div><p class="dialog-description">导出快捷命令备份，或将 JSON 命令库导入本地。</p><div class="dialog-actions"><button id="importCommands" class="button">导入 JSON</button><button id="exportCommands" class="button primary">导出 JSON</button></div></dialog>
+  <input id="fileInput" type="file" hidden><input id="importInput" type="file" accept=".json,application/json" hidden>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
