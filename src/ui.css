@@ -1,0 +1,16 @@
+window.miniserial { background: #131820; color: #e3eaf3; }
+.top { background: #1b222c; border-bottom: 1px solid #303a46; padding: 10px 17px; }
+.brand { font-size: 21px; font-weight: bold; }
+.accent { color: #77dbad; }
+.workspace { padding: 14px; }
+.panel { border: 1px solid #303a46; border-radius: 7px; background: #1a2029; }
+.connection { padding: 12px; }
+.panel-head { background: #1b222c; padding: 8px 10px; border-bottom: 1px solid #303a46; }
+.composer, .command-content { padding: 10px; }
+.caption, .status { color: #a8b6c8; }
+.status { padding: 2px 5px; }
+.mono, textview { font-family: monospace; }
+textview text { background: #11151b; color: #d4dbe6; }
+.miniserial entry, .miniserial spinbutton { background: #141921; color: #e3eaf3; }
+.miniserial button.primary { background-image: none; background-color: #77dbad; color: #10251b; font-weight: bold; text-shadow: none; }
+.command-card { background: #202834; border: 1px solid #323e4d; border-radius: 5px; padding: 5px 7px; }

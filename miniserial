@@ -1,9 +1,16 @@
-#!/usr/bin/env sh
-# Launch the local serial workbench in the default browser.
+#!/bin/sh
 set -eu
-project_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-if [ ! -f "$project_dir/node_modules/@xterm/xterm/lib/xterm.js" ]; then
-    printf '%s\n' '缺少终端组件，请先在项目目录运行 npm install。' >&2
-    exit 1
+if [ -x /usr/bin/miniserial ]; then
+    exec /usr/bin/miniserial "$@"
 fi
-exec python3 "$project_dir/server.py" --open "$@"
+
+project_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+target_dir=${CARGO_TARGET_DIR:-"$project_dir/target"}
+for profile in release debug; do
+    if [ -x "$target_dir/$profile/miniserial" ]; then
+        exec "$target_dir/$profile/miniserial" "$@"
+    fi
+done
+
+printf '%s\n' '请从 GitHub Releases 下载并安装 Miniserial 的 .deb。源码调试可使用 cargo run --locked。' >&2
+exit 1

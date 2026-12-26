@@ -1,0 +1,91 @@
+name: Build Ubuntu 22.04 release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v[0-9]*'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
+    timeout-minutes: 25
+    steps:
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl dpkg-dev git jq pkg-config \
+            libgtk-3-dev libvte-2.91-dev
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rustup
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs |
+            sh -s -- -y --no-modify-path --default-toolchain none
+          printf '%s\n' "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Verify version, build, and test
+        id: build
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 |
+            jq -er '.packages[] | select(.name == "miniserial") | .version')
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            printf 'Tag %s must match Cargo.toml version v%s\n' "$GITHUB_REF_NAME" "$version" >&2
+            exit 1
+          fi
+          cargo test --release --locked
+          cargo build --release --locked
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Package and verify the executable
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          scripts/package-deb.sh target/release/miniserial "$VERSION" dist
+          staged=$(mktemp -d)
+          dpkg-deb -x "dist/miniserial_${VERSION}_amd64.deb" "$staged"
+          "$staged/usr/bin/miniserial" --help
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: miniserial-ubuntu22.04-amd64
+          path: dist/*.deb
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: miniserial-release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: miniserial-ubuntu22.04-amd64
+          path: dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.deb \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
