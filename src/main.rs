@@ -9,6 +9,8 @@ use glib::translate::from_glib;
 use gtk::{gio, glib, prelude::*};
 use std::{cell::RefCell, rc::Rc};
 
+const APP_ID: &str = "io.github.miniserial";
+
 fn main() -> glib::ExitCode {
     let mut arguments = std::env::args().skip(1);
     let mut device = None;
@@ -46,8 +48,7 @@ fn main() -> glib::ExitCode {
         }
     }
 
-    let application =
-        gtk::Application::new(Some("io.github.miniserial"), gio::ApplicationFlags::empty());
+    let application = gtk::Application::new(Some(APP_ID), gio::ApplicationFlags::empty());
     let running = Rc::new(RefCell::new(None::<Rc<ui::Ui>>));
     let window = Rc::clone(&running);
     application.connect_activate(move |app| {

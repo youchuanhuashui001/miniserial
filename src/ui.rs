@@ -132,6 +132,7 @@ impl Ui {
         };
         let window = gtk::ApplicationWindow::new(app);
         window.set_title("Miniserial");
+        window.set_icon_name(Some(crate::APP_ID));
         window.set_default_size(1280, 820);
         window.set_size_request(800, 610);
         window.style_context().add_class("miniserial");

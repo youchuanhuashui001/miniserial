@@ -8,6 +8,7 @@ fi
 
 binary=$1
 version=$2
+project_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 dpkg --validate-version "$version"
 arch=$(dpkg --print-architecture)
 mkdir -p -- "$3"
@@ -17,6 +18,10 @@ trap 'rm -rf -- "$work"' EXIT
 
 install -D -m 755 -- "$binary" "$work/package/usr/bin/miniserial"
 strip --strip-unneeded "$work/package/usr/bin/miniserial"
+install -D -m 644 -- "$project_dir/data/io.github.miniserial.desktop" \
+    "$work/package/usr/share/applications/io.github.miniserial.desktop"
+install -D -m 644 -- "$project_dir/data/io.github.miniserial.png" \
+    "$work/package/usr/share/icons/hicolor/128x128/apps/io.github.miniserial.png"
 
 mkdir -p "$work/debian" "$work/package/DEBIAN"
 cd "$work"

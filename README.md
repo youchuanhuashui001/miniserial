@@ -7,11 +7,12 @@
 在 Ubuntu 22.04（x86-64）上，从 [GitHub Releases](https://github.com/youchuanhuashui001/miniserial/releases) 下载最新的 `miniserial_*_amd64.deb`。在下载目录运行以下命令，APT 会安装软件包声明的运行库。
 
 ```sh
-sudo apt install ./miniserial_0.2.1_amd64.deb
-miniserial
+sudo apt install ./miniserial_0.2.2_amd64.deb
 ```
 
-将示例包名改为实际下载的文件名。可以指定设备并在首次启动时连接，或只用 `--baud` 预填波特率。
+将示例包名改为实际下载的文件名。安装后，在 Ubuntu 的应用菜单中搜索并点击 **Miniserial** 图标即可打开。
+
+也可以在终端运行 `miniserial`。首次启动时可指定设备并立即连接，或只用 `--baud` 预填波特率。
 
 ```sh
 miniserial --device /dev/ttyUSB0 --baud 115200
@@ -21,7 +22,7 @@ miniserial --device /dev/ttyUSB0 --baud 115200
 
 ## GitHub 构建与发布
 
-Actions 的 **Build Ubuntu 22.04 release** 工作流在 Ubuntu 22.04 容器中测试、构建并打包。手动点击 **Run workflow** 后，可以在当次运行的 **Artifacts** 下载测试包。推送与 `Cargo.toml` 版本一致的标签（例如 `v0.2.1`）后，工作流会自动把包放进对应的 GitHub Release。
+Actions 的 **Build Ubuntu 22.04 release** 工作流在 Ubuntu 22.04 容器中测试、构建并打包。手动点击 **Run workflow** 后，可以在当次运行的 **Artifacts** 下载测试包。推送与 `Cargo.toml` 版本一致的标签（例如 `v0.2.2`）后，工作流会自动把包放进对应的 GitHub Release。
 
 ### 本地源码开发
 
@@ -46,7 +47,7 @@ cargo test --locked
 
 日志保持原有 JSON Lines 格式，每条包含时间戳、方向、序号、文本和完整原始字节的十六进制表示。文件按日期或大小轮转，默认单文件 100 MiB，目录总保留上限 300 MiB。清理从最旧的已关闭 Miniserial 日志开始，保护正在写入的文件。
 
-界面中的近期记录按 10,000 条和 8 MiB 双重限制保留，VTE 回滚也有独立的 10,000 行上限。暂停、搜索、切换视图和清空界面可以与录制同时进行。连接或重连时关闭窗口，程序会继续在后台运行。再次运行 `miniserial` 可恢复窗口，点击「退出」或发送 SIGTERM 会先断开设备并尝试写完队列。磁盘积压超过限制时，程序会中断串口收发以保留已接收的待写数据。
+界面中的近期记录按 10,000 条和 8 MiB 双重限制保留，VTE 回滚也有独立的 10,000 行上限。暂停、搜索、切换视图和清空界面可以与录制同时进行。连接或重连时关闭窗口，程序会继续在后台运行。再次点击应用图标或运行 `miniserial` 可恢复窗口，点击「退出」或发送 SIGTERM 会先断开设备并尝试写完队列。磁盘积压超过限制时，程序会中断串口收发以保留已接收的待写数据。
 
 ## 验证
 

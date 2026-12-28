@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Miniserial
+Comment=Serial port workbench
+Comment[zh_CN]=串口工作台
+Exec=miniserial
+Icon=io.github.miniserial
+Terminal=false
+Categories=Utility;
+StartupNotify=true
+StartupWMClass=Miniserial
