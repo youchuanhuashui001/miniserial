@@ -269,7 +269,7 @@ impl Ui {
         let command_filter = gtk::SearchEntry::new();
         command_filter.set_placeholder_text(Some("搜索快捷命令"));
         command_content.pack_start(&command_filter, false, false, 0);
-        let command_list = column(6);
+        let command_list = column(12);
         command_content.pack_start(&scrolled(&command_list, PolicyType::Never), true, true, 0);
         let transfer = row(6);
         let import = button("导入");
@@ -1133,36 +1133,37 @@ impl Ui {
             groups.entry(&command.group).or_default().push(command);
         }
         for (group, commands) in &groups {
-            self.command_list
-                .pack_start(&styled(left(group), "caption"), false, false, 4);
+            let section = column(6);
+            section.pack_start(&styled(wrapped_label(group), "caption"), false, false, 0);
             for command in commands {
-                let card = styled(row(4), "command-card");
-                let title = left(&command.name);
-                title.set_max_width_chars(20);
-                title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                let card = styled(column(4), "command-card");
+                card.set_margin_start(6);
+                card.pack_start(&wrapped_label(&command.name), false, false, 0);
+
+                let details = row(4);
                 let preview = styled(
                     left(command.payload.body.lines().next().unwrap_or_default()),
                     "mono",
                 );
+                preview.style_context().add_class("caption");
                 preview.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 preview.set_max_width_chars(20);
-                let info = column(1);
-                info.add(&title);
-                info.add(&preview);
-                card.pack_start(&info, true, true, 0);
+                details.pack_start(&preview, true, true, 0);
                 let edit = button("编辑");
                 let send = button("▶");
                 send.set_tooltip_text(Some("发送快捷命令"));
-                card.add(&edit);
-                card.add(&send);
+                details.add(&edit);
+                details.add(&send);
+                card.pack_start(&details, false, false, 0);
                 let command = (*command).clone();
                 let payload = command.payload.clone();
                 on!(self, edit, connect_clicked, |ui, _| ui
                     .edit_command(Some(command.clone()), None));
                 on!(self, send, connect_clicked, |ui, _| ui
                     .send_payload(&payload));
-                self.command_list.pack_start(&card, false, false, 0);
+                section.pack_start(&card, false, false, 0);
             }
+            self.command_list.pack_start(&section, false, false, 0);
         }
         if groups.is_empty() {
             self.command_list.add(&left("没有匹配的命令"));
@@ -1514,6 +1515,13 @@ fn button(text: &str) -> Button {
 fn left(text: &str) -> Label {
     let label = Label::new(Some(text));
     label.set_xalign(0.0);
+    label
+}
+fn wrapped_label(text: &str) -> Label {
+    let label = left(text);
+    label.set_line_wrap(true);
+    label.set_line_wrap_mode(gtk::pango::WrapMode::WordChar);
+    label.set_max_width_chars(20);
     label
 }
 fn label(label: &Label, text: &str) {

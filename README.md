@@ -7,7 +7,7 @@
 在 Ubuntu 22.04（x86-64）上，从 [GitHub Releases](https://github.com/youchuanhuashui001/miniserial/releases) 下载最新的 `miniserial_*_amd64.deb`。在下载目录运行以下命令，APT 会安装软件包声明的运行库。
 
 ```sh
-sudo apt install ./miniserial_0.2.0_amd64.deb
+sudo apt install ./miniserial_0.2.1_amd64.deb
 miniserial
 ```
 
@@ -21,7 +21,7 @@ miniserial --device /dev/ttyUSB0 --baud 115200
 
 ## GitHub 构建与发布
 
-Actions 的 **Build Ubuntu 22.04 release** 工作流在 Ubuntu 22.04 容器中测试、构建并打包。手动点击 **Run workflow** 后，可以在当次运行的 **Artifacts** 下载测试包。推送与 `Cargo.toml` 版本一致的标签（例如 `v0.2.0`）后，工作流会自动把包放进对应的 GitHub Release。
+Actions 的 **Build Ubuntu 22.04 release** 工作流在 Ubuntu 22.04 容器中测试、构建并打包。手动点击 **Run workflow** 后，可以在当次运行的 **Artifacts** 下载测试包。推送与 `Cargo.toml` 版本一致的标签（例如 `v0.2.1`）后，工作流会自动把包放进对应的 GitHub Release。
 
 ### 本地源码开发
 
